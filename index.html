@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Personal Finance Dashboard</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <!-- Main Container -->
+    <div class="container">
+
+        <!-- Header -->
+        <header>
+            <div>
+                <h1>💰 FinanceInsight</h1>
+                <p>Personal Finance & Spending Analysis</p>
+            </div>
+
+            <div class="date">
+                September 2026
+            </div>
+        </header>
+
+
+        <!-- Welcome Section -->
+        <section class="welcome">
+            <h2>Good Evening 👋</h2>
+            <p>Here's your financial overview.</p>
+        </section>
+
+
+        <!-- Summary Cards -->
+        <section class="cards">
+
+            <div class="card income-card">
+                <div class="card-icon">💰</div>
+                <p>Total Income</p>
+                <h2 id="totalIncome">₹0</h2>
+            </div>
+
+
+            <div class="card expense-card">
+                <div class="card-icon">💸</div>
+                <p>Total Expenses</p>
+                <h2 id="totalExpense">₹0</h2>
+            </div>
+
+
+            <div class="card saving-card">
+                <div class="card-icon">💵</div>
+                <p>Total Savings</p>
+                <h2 id="totalSavings">₹0</h2>
+            </div>
+
+
+            <div class="card anomaly-card">
+                <div class="card-icon">🚨</div>
+                <p>Unusual Transactions</p>
+                <h2 id="anomalyCount">0</h2>
+            </div>
+
+        </section>
+
+
+        <!-- Charts -->
+        <section class="charts">
+
+            <div class="chart-box">
+                <h2>📈 Spending Trend</h2>
+
+                <canvas id="spendingChart"></canvas>
+            </div>
+
+
+            <div class="chart-box">
+                <h2>🍩 Spending by Category</h2>
+
+                <canvas id="categoryChart"></canvas>
+            </div>
+
+        </section>
+
+
+        <!-- Insights -->
+        <section class="insights">
+
+            <h2>💡 Financial Insights</h2>
+
+            <div id="insightContainer">
+
+                <div class="insight">
+                    <span>💡</span>
+                    <p>Analyzing your spending...</p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Anomaly Section -->
+        <section class="anomalies">
+
+            <h2>🚨 Unusual Transactions</h2>
+
+            <div id="anomalyContainer">
+
+                <p class="no-anomaly">
+                    No unusual transactions detected.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- Transactions -->
+        <section class="transactions">
+
+            <div class="section-header">
+
+    <div>
+        <h2>📋 Recent Transactions</h2>
+        <p>Overview of your recent financial activity.</p>
+    </div>
+    <div class="import-box">
+
+    <label for="csvFile" class="import-button">
+        📥 Import Statement
+    </label>
+
+    <input
+        type="file"
+        id="csvFile"
+        accept=".csv"
+        hidden
+    >
+
+    <span id="fileName">
+        No file selected
+    </span>
+
+</div>
+
+    <div class="filters">
+
+        <!-- Search -->
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="🔍 Search..."
+        >
+
+        <!-- Category -->
+        <select id="categoryFilter">
+            <option value="all">All Categories</option>
+            <option value="Food">Food</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Travel">Travel</option>
+            <option value="Bills">Bills</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Education">Education</option>
+            <option value="Income">Income</option>
+        </select>
+
+        <!-- Date -->
+        <input
+            type="date"
+            id="dateFilter"
+        >
+
+        <!-- Clear -->
+        <button id="clearFilters">
+            Clear
+        </button>
+
+    </div>
+
+</div>
+
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th>Type</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="transactionTable">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- AI Financial Assistant -->
+        <section class="ai-assistant">
+
+            <div class="ai-header">
+                <h2>🤖 FinanceInsight AI</h2>
+
+                <p>
+                    Ask questions about your spending, savings,
+                    and unusual transactions.
+                </p>
+            </div>
+
+
+            <div class="ai-chat">
+
+                <div id="aiResponse" class="ai-response">
+                    👋 Hi! I can help you understand your finances.
+                </div>
+
+
+                <div class="ai-input-area">
+
+                    <input
+                        type="text"
+                        id="aiQuestion"
+                        placeholder="Ask something like: Where am I spending the most?"
+                    >
+
+                    <button id="askAiButton">
+                        Ask AI
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+        <!-- Footer -->
+        <footer>
+            <p>Personal Finance & Anomaly Insight Dashboard</p>
+            <p>Client-side application • No backend required</p>
+        </footer>
+
+    </div>
+
+
+    <!-- JavaScript -->
+    <script src="script.js"></script>
+
+</body>
+</html>
