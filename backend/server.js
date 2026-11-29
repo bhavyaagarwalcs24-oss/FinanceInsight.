@@ -1,4 +1,5 @@
 const path = require("path");
+const fs = require("fs");
 require("dotenv").config();
 
 const express = require("express");
@@ -69,65 +70,105 @@ async function generateWithRetry(model, prompt) {
         }
     }
 }
+function getTransactionAnalysis() {
+    const filePath = path.join(__dirname, "../transactions.json");
+
+    const transactions = JSON.parse(
+        fs.readFileSync(filePath, "utf8")
+    );
+
+    let income = 0;
+    let expenses = 0;
+    const categoryExpenses = {};
+
+    transactions.forEach(t => {
+        const amount = Number(t.amount) || 0;
+
+        if (t.type === "credit") {
+            income += amount;
+        } else if (t.type === "debit") {
+            expenses += amount;
+
+            categoryExpenses[t.category] =
+                (categoryExpenses[t.category] || 0) + amount;
+        }
+    });
+
+    const unusualTransactions = transactions.filter(
+        t => t.type === "debit" && Number(t.amount) > 10000
+    );
+
+    return {
+        totalIncome: income,
+        totalExpenses: expenses,
+        savings: income - expenses,
+        categoryExpenses,
+        unusualTransactions,
+        transactions
+    };
+}
 
 // AI route
 app.post("/ask-ai", async (req, res) => {
     try {
         const question = req.body.question;
 
-        if (!question || !question.trim()) {
+        if (!question || typeof question !== "string" || !question.trim()) {
             return res.status(400).json({
                 error: "Please enter a question."
             });
         }
 
+        const analysis = getTransactionAnalysis();
+
+        console.log("Finance Data:", analysis);
+
         const prompt = `
-You are FinanceInsight AI, a helpful personal finance assistant.
+You are FinanceInsight AI, a personal finance assistant.
 
-Answer the user's financial question in simple and clear language.
+Here is the user's actual financial data:
 
-User question:
+Total Income: ₹${analysis.totalIncome}
+Total Expenses: ₹${analysis.totalExpenses}
+Savings: ₹${analysis.savings}
+
+Expenses by Category:
+${JSON.stringify(analysis.categoryExpenses, null, 2)}
+
+Unusual Transactions above ₹10,000:
+${JSON.stringify(analysis.unusualTransactions, null, 2)}
+
+All Transactions:
+${JSON.stringify(analysis.transactions, null, 2)}
+
+User Question:
 ${question}
 
-Keep the answer practical, clear and easy to understand.
-Do not give dangerous or highly specific financial advice.
+Instructions:
+- Answer using the actual transaction data.
+- Never invent amounts or transactions.
+- Use Indian Rupees.
+- Identify the highest spending category when relevant.
+- Explain unusual transactions.
+- Give simple and practical saving suggestions.
 `;
 
-        let answer;
+        const answer = await generateWithRetry(
+            "gemini-3.5-flash-lite",
+            prompt
+        );
 
-        try {
-            // Primary model
-            answer = await generateWithRetry(
-                "gemini-3.5-flash-lite",
-                prompt
-            );
-
-        } catch (primaryError) {
-            console.log("Primary model unavailable. Trying alternate model...");
-
-            // Alternate model
-            answer = await generateWithRetry(
-                "gemini-3.8-flash",
-                prompt
-            );
-        }
-
-        res.json({
-            answer: answer
-        });
+        res.json({ answer });
 
     } catch (error) {
         console.error("Gemini Error:", error);
 
-        const status = Number(error.status || error.code || 500);
-
-        res.status(
-            [429, 500, 502, 503, 504].includes(status) ? status : 500
-        ).json({
-            error: "Gemini AI is temporarily unavailable. Please try again later."
+        res.status(500).json({
+            error: "FinanceInsight AI is temporarily unavailable. Please try again."
         });
     }
 });
+
 
 // Start server
 const PORT = process.env.PORT || 3000;
