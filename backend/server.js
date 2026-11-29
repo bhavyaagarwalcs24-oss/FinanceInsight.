@@ -1,4 +1,4 @@
-
+const path = require("path");
 require("dotenv").config();
 
 const express = require("express");
@@ -9,7 +9,22 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
+// Serve frontend files
+app.get("/", (req, res) => {
+    res.sendFile(path.join(__dirname, "../index.html"));
+});
 
+app.get("/style.css", (req, res) => {
+    res.sendFile(path.join(__dirname, "../style.css"));
+});
+
+app.get("/script.js", (req, res) => {
+    res.sendFile(path.join(__dirname, "../script.js"));
+});
+
+app.get("/transactions.json", (req, res) => {
+    res.sendFile(path.join(__dirname, "../transactions.json"));
+});
 const ai = new GoogleGenAI({
     apiKey: process.env.GEMINI_API_KEY
 });
@@ -115,6 +130,8 @@ Do not give dangerous or highly specific financial advice.
 });
 
 // Start server
-app.listen(3000, () => {
-    console.log("Server running on http://localhost:3000");
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, "0.0.0.0", () => {
+    console.log(`Server running on port ${PORT}`);
 });

@@ -416,7 +416,7 @@ document.getElementById("askAiButton").addEventListener("click", async function 
     output.innerText = "🤖 Thinking...";
 
     try {
-        const result = await fetch("http://localhost:3000/ask-ai", {
+        const result = await fetch("/ask-ai", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ question })
